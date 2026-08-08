@@ -1,13 +1,6 @@
-import express from "express";
+import { app } from "./app";
+import { env } from "./config/env";
 
-const app = express();
-
-const PORT = 3000;
-
-app.get("/", (req, res) => {
-    res.send("🚀 Commutify Backend Running!");
-});
-
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+app.listen(env.port, () => {
+  console.log(`Server running on http://localhost:${env.port}`);
 });
