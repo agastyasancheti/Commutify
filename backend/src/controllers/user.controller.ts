@@ -8,7 +8,34 @@ export async function createUser(
 ): Promise<void> {
   const { name, email } = request.body;
 
-  const user = await registerUser(name, email);
+  if (
+    typeof name !== "string" ||
+    typeof email !== "string" ||
+    name.trim() === "" ||
+    email.trim() === ""
+  ) {
+    response.status(400).json({
+      message: "Name and email are required",
+    });
+
+    return;
+  }
+
+  if (
+    !email.includes("@") ||
+    !email.includes(".")
+  ) {
+    response.status(400).json({
+      message: "Invalid email format",
+    });
+
+    return;
+  }
+
+  const cleanName = name.trim();
+  const cleanEmail = email.trim().toLowerCase();
+
+  const user = await registerUser(cleanName, cleanEmail);
 
   response.status(201).json(user);
 }
