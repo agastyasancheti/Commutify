@@ -17,8 +17,9 @@ model User {
   name      String  
   email     String   @unique
   createdAt DateTime @default(now())
-
+  
   home      Home?
+  locationHistory LocationHistory[]
 }
 
 model Home {
@@ -28,4 +29,17 @@ model Home {
 
   userId    Int      @unique
   user      User     @relation(fields: [userId], references: [id])
+}
+
+model LocationHistory {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  latitude  Float
+  longitude Float
+  speed     Float
+  timestamp DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, timestamp])
 }
