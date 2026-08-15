@@ -6,7 +6,7 @@ export async function addLocation(
   request: Request,
   response: Response
 ): Promise<void> {
-  const { userId, latitude, longitude, speed } = request.body;
+  const { userId, latitude, longitude, speed, timestamp } = request.body;
 
   if (
     typeof userId !== "number" ||
@@ -36,12 +36,27 @@ export async function addLocation(
 
     return;
   }
+  
+  let locationTimestamp: Date | undefined;
+
+if (timestamp !== undefined) {
+  locationTimestamp = new Date(timestamp);
+
+  if (isNaN(locationTimestamp.getTime())) {
+    response.status(400).json({
+      message: "Invalid timestamp",
+    });
+
+    return;
+  }
+}
 
   const result = await createLocation(
   userId,
   latitude,
   longitude,
-  speed
+  speed,
+  locationTimestamp
 );
 
 if (!result.stored) {

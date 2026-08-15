@@ -20,6 +20,8 @@ model User {
   
   home      Home?
   locationHistory LocationHistory[]
+  learnedRoutes LearnedRoute[]
+  trips Trip[]
 }
 
 model Home {
@@ -29,6 +31,7 @@ model Home {
 
   userId    Int      @unique
   user      User     @relation(fields: [userId], references: [id])
+  learnedRoutes LearnedRoute[]
 }
 
 model LocationHistory {
@@ -42,4 +45,43 @@ model LocationHistory {
   user User @relation(fields: [userId], references: [id])
 
   @@index([userId, timestamp])
+
+  tripId Int?
+  trip   Trip? @relation(fields: [tripId], references: [id])
+}
+
+model LearnedRoute {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  homeId     Int
+  frequency  Int          @default(1)
+  lastUsedAt DateTime     @default(now())
+  createdAt  DateTime     @default(now())
+
+  user       User         @relation(fields: [userId], references: [id])
+  home       Home         @relation(fields: [homeId], references: [id])
+  points     RoutePoint[]
+}
+
+model RoutePoint {
+  id        Int          @id @default(autoincrement())
+  routeId   Int
+  latitude  Float
+  longitude Float
+  sequence  Int
+
+  route     LearnedRoute @relation(fields: [routeId], references: [id])
+
+  @@unique([routeId, sequence])
+}
+
+model Trip {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  startedAt DateTime
+  endedAt   DateTime?
+  createdAt DateTime @default(now())
+
+  user      User              @relation(fields: [userId], references: [id])
+  locations LocationHistory[]
 }
