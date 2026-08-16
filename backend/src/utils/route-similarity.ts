@@ -45,7 +45,7 @@ function interpolatePoint(
   };
 }
 
-function sampleRoute(
+export function sampleRoute(
   route: RoutePoint[]
 ): RoutePoint[] {
   if (route.length === 0) {

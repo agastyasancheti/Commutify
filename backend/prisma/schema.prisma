@@ -1,7 +1,4 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// This is your Prisma schema file
 
 generator client {
   provider = "prisma-client"
@@ -14,24 +11,23 @@ datasource db {
 
 model User {
   id        Int      @id @default(autoincrement())
-  name      String  
+  name      String
   email     String   @unique
   createdAt DateTime @default(now())
-  
-  home      Home?
+
+  home            Home?
+  learnedRoutes   LearnedRoute[]
   locationHistory LocationHistory[]
-  learnedRoutes LearnedRoute[]
-  trips Trip[]
+  trips           Trip[]
 }
 
 model Home {
-  id        Int      @id @default(autoincrement())
+  id        Int   @id @default(autoincrement())
   latitude  Float
   longitude Float
 
-  userId    Int      @unique
-  user      User     @relation(fields: [userId], references: [id])
-  learnedRoutes LearnedRoute[]
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id])
 }
 
 model LocationHistory {
@@ -44,44 +40,42 @@ model LocationHistory {
 
   user User @relation(fields: [userId], references: [id])
 
-  @@index([userId, timestamp])
-
   tripId Int?
   trip   Trip? @relation(fields: [tripId], references: [id])
-}
 
-model LearnedRoute {
-  id         Int          @id @default(autoincrement())
-  userId     Int
-  homeId     Int
-  frequency  Int          @default(1)
-  lastUsedAt DateTime     @default(now())
-  createdAt  DateTime     @default(now())
-
-  user       User         @relation(fields: [userId], references: [id])
-  home       Home         @relation(fields: [homeId], references: [id])
-  points     RoutePoint[]
-}
-
-model RoutePoint {
-  id        Int          @id @default(autoincrement())
-  routeId   Int
-  latitude  Float
-  longitude Float
-  sequence  Int
-
-  route     LearnedRoute @relation(fields: [routeId], references: [id])
-
-  @@unique([routeId, sequence])
+  @@index([userId, timestamp])
 }
 
 model Trip {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   userId    Int
   startedAt DateTime
   endedAt   DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   user      User              @relation(fields: [userId], references: [id])
   locations LocationHistory[]
+}
+
+model LearnedRoute {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  frequency  Int      @default(1)
+  lastUsedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  user   User                @relation(fields: [userId], references: [id])
+  points LearnedRoutePoint[]
+}
+
+model LearnedRoutePoint {
+  id             Int   @id @default(autoincrement())
+  learnedRouteId Int
+  latitude       Float
+  longitude      Float
+  sequence       Int
+
+  learnedRoute LearnedRoute @relation(fields: [learnedRouteId], references: [id], onDelete: Cascade)
+
+  @@unique([learnedRouteId, sequence])
 }

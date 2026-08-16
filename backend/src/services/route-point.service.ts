@@ -18,9 +18,9 @@ export async function addRoutePoint(
     throw new AppError("Route not found", 404);
   }
 
-  const point = await prisma.routePoint.create({
+  const point = await prisma.learnedRoutePoint.create({
     data: {
-      routeId,
+      learnedRouteId: routeId,
       latitude,
       longitude,
       sequence,

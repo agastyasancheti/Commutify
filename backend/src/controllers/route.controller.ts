@@ -19,7 +19,7 @@ export async function createRoute(
     return;
   }
 
-  const route = await createLearnedRoute(userId, homeId);
+  const route = await createLearnedRoute(userId);
 
   response.status(201).json(route);
 }

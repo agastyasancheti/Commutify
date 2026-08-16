@@ -7,7 +7,8 @@ import { addLocation } from "../controllers/location.controller";
 import { createRoute } from "../controllers/route.controller";
 import { createRoutePoint } from "../controllers/route-point.controller";
 import { compareTripRoutes } from "../controllers/route-comparison.controller";
-import { findBestMatchingRoute } from "../controllers/route-learning.controller";
+import { findBestMatchingRoute,learnRoute } from "../controllers/route-learning.controller";
+
 export const apiRouter = Router();
 
 apiRouter.get("/", getHealth);
@@ -17,4 +18,5 @@ apiRouter.post("/location", addLocation);
 apiRouter.post("/route", createRoute);
 apiRouter.post("/route/point", createRoutePoint);
 apiRouter.post("/route/compare", compareTripRoutes);
-apiRouter.post("/route/learn", findBestMatchingRoute);
+apiRouter.post("/route/best-match", findBestMatchingRoute);
+apiRouter.post("/route/learn", learnRoute);
