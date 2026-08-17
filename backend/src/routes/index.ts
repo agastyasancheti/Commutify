@@ -9,6 +9,7 @@ import { createRoutePoint } from "../controllers/route-point.controller";
 import { compareTripRoutes } from "../controllers/route-comparison.controller";
 import { findBestMatchingRoute,learnRoute } from "../controllers/route-learning.controller";
 import { findBestLearnedRoute } from "../controllers/route-learning.controller";
+import { getDistanceToHome,checkArrival } from "../controllers/arrival.controller";
 
 export const apiRouter = Router();
 
@@ -22,3 +23,5 @@ apiRouter.post("/route/compare", compareTripRoutes);
 apiRouter.post("/route/best-match", findBestMatchingRoute);
 apiRouter.post("/route/learn", learnRoute);
 apiRouter.post("/route/best-learned", findBestLearnedRoute);
+apiRouter.post("/arrival/distance", getDistanceToHome);
+apiRouter.post("/arrival/check", checkArrival);
