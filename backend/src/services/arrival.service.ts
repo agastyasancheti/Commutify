@@ -90,12 +90,12 @@ export async function checkApproachingHome(
   }
 
   const distanceToHome =
-    calculateDistanceKm(
-      latestLocation.latitude,
-      latestLocation.longitude,
-      home.latitude,
-      home.longitude
-    ) * 1000;
+  calculateDistanceKm(
+    latestLocation.latitude,
+    latestLocation.longitude,
+    home.latitude,
+    home.longitude
+  ) * 1000;
 
   const withinHomeRadius =
     distanceToHome <= HOME_RADIUS_METERS;
@@ -104,9 +104,11 @@ export async function checkApproachingHome(
     latestLocation.speed > MOVEMENT_SPEED_THRESHOLD;
 
   const routeMatch = await findBestMatchingLearnedRoute(
-    userId,
-    tripId
-  );
+  userId,
+  tripId,
+  undefined,
+  testLocation
+);
 
   const followingLearnedRoute =
     routeMatch.similarity >= LEARNED_ROUTE_THRESHOLD;

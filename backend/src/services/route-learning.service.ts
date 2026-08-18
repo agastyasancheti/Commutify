@@ -210,7 +210,12 @@ export async function learnRouteFromTrip(
 export async function findBestMatchingLearnedRoute(
   userId: number,
   tripId: number,
-  pointsToUse?: number
+  pointsToUse?: number,
+  currentLocation?: {
+    latitude: number;
+    longitude: number;
+    speed: number;
+  }
 ) {
   const currentTrip = await prisma.trip.findFirst({
     where: {
@@ -290,12 +295,13 @@ if (similarity > bestSimilarity) {
   bestSimilarity = similarity;
   bestRouteId = route.id;
 
-  const latestLocation =
+  const progressLocation =
+    currentLocation ??
     currentLocations[currentLocations.length - 1];
 
   bestProgress = calculateRouteProgress(
-    latestLocation.latitude,
-    latestLocation.longitude,
+    progressLocation.latitude,
+    progressLocation.longitude,
     route.points
   );
 }
