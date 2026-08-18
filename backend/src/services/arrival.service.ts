@@ -1,7 +1,7 @@
 import prisma from "../config/prisma";
 import { AppError } from "../types/app-error";
 import { calculateDistanceKm } from "../utils/distance";
-import { findBestMatchingLearnedRoute } from "./route-learning.service";
+import { findBestMatchingLearnedRoute, calculateRouteProgress } from "./route-learning.service";
 
 const HOME_RADIUS_METERS = 300;
 const MOVEMENT_SPEED_THRESHOLD = 10;
@@ -55,7 +55,7 @@ export async function checkApproachingHome(
         orderBy: {
           timestamp: "desc",
         },
-        take: 1,
+        take: 2,
         select: {
           latitude: true,
           longitude: true,
@@ -78,6 +78,8 @@ export async function checkApproachingHome(
 
   const latestLocation =
   testLocation ?? currentTrip.locations[0];
+  const previousLocation =
+  currentTrip.locations[1];
 
   const home = await prisma.home.findUnique({
     where: {
@@ -109,14 +111,49 @@ export async function checkApproachingHome(
   undefined,
   testLocation
 );
+  let previousProgress: number | null = null;
+let progressIncreasing = true;
+
+if (
+  previousLocation &&
+  routeMatch.learnedRouteId !== null
+) {
+  const learnedRoute = await prisma.learnedRoute.findUnique({
+    where: {
+      id: routeMatch.learnedRouteId,
+    },
+    include: {
+      points: {
+        orderBy: {
+          sequence: "asc",
+        },
+        select: {
+          latitude: true,
+          longitude: true,
+        },
+      },
+    },
+  });
+
+  if (learnedRoute) {
+    previousProgress = calculateRouteProgress(
+      previousLocation.latitude,
+      previousLocation.longitude,
+      learnedRoute.points
+    );
+
+    progressIncreasing =
+      routeMatch.progress >= previousProgress;
+  }
+}
 
   const followingLearnedRoute =
     routeMatch.similarity >= LEARNED_ROUTE_THRESHOLD;
 
   const approachingHome =
-    moving &&
-    withinHomeRadius &&
-    followingLearnedRoute;
+  moving &&
+  withinHomeRadius &&
+  followingLearnedRoute;
 
   return {
     tripId,
@@ -131,5 +168,7 @@ export async function checkApproachingHome(
     moving,
     followingLearnedRoute,
     approachingHome,
+    previousProgress,
+    progressIncreasing,
   };
 }
