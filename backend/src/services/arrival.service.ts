@@ -153,7 +153,15 @@ if (
   const approachingHome =
   moving &&
   withinHomeRadius &&
-  followingLearnedRoute;
+  followingLearnedRoute &&
+  progressIncreasing;
+
+  const notificationState =
+  await updateArrivalNotificationState(
+    userId,
+    approachingHome,
+    withinHomeRadius
+  );
 
   return {
     tripId,
@@ -170,5 +178,68 @@ if (
     approachingHome,
     previousProgress,
     progressIncreasing,
+    shouldNotify: notificationState.shouldNotify,
+    notificationSent: notificationState.notificationSent,
+  };
+}
+
+export async function updateArrivalNotificationState(
+  userId: number,
+  approachingHome: boolean,
+  withinHomeRadius: boolean
+) {
+  const state =
+    await prisma.arrivalNotificationState.upsert({
+      where: {
+        userId,
+      },
+      create: {
+        userId,
+        notificationSent: false,
+      },
+      update: {},
+    });
+
+  // User has left the home radius.
+  // Reset the notification lock.
+  if (!withinHomeRadius) {
+    if (state.notificationSent) {
+      await prisma.arrivalNotificationState.update({
+        where: {
+          userId,
+        },
+        data: {
+          notificationSent: false,
+        },
+      });
+    }
+
+    return {
+      shouldNotify: false,
+      notificationSent: false,
+    };
+  }
+
+  // User is approaching home and has not been notified yet.
+  if (approachingHome && !state.notificationSent) {
+    await prisma.arrivalNotificationState.update({
+      where: {
+        userId,
+      },
+      data: {
+        notificationSent: true,
+      },
+    });
+
+    return {
+      shouldNotify: true,
+      notificationSent: true,
+    };
+  }
+
+  // Already notified, so don't send another notification.
+  return {
+    shouldNotify: false,
+    notificationSent: state.notificationSent,
   };
 }
