@@ -1,7 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
-
 android {
     namespace = "com.commutify.app"
     compileSdk {
@@ -40,6 +40,8 @@ dependencies {
 
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+
+    implementation("com.google.firebase:firebase-messaging:25.0.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
