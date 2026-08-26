@@ -78,56 +78,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun startLocationService() {
+    private fun updateTrackingStatus() {
 
-        val serviceIntent =
-            Intent(
-                this,
-                LocationForegroundService::class.java
-            )
+    val tracking =
+        TrackingController.isTracking(this)
 
-        ContextCompat.startForegroundService(
-            this,
-            serviceIntent
-        )
+    locationText.text =
+        if (tracking) {
+            "Location tracking is active"
+        } else {
+            "Location tracking is stopped"
+        }
+}
 
-        preferences.edit()
-            .putBoolean(KEY_TRACKING, true)
-            .apply()
 
-        updateTrackingStatus()
-    }
+private fun startLocationService() {
+
+    TrackingController.start(this)
+
+    updateTrackingStatus()
+}
 
     private fun stopLocationService() {
 
-        val serviceIntent =
-            Intent(
-                this,
-                LocationForegroundService::class.java
-            )
+    TrackingController.stop(this)
 
-        stopService(serviceIntent)
-
-        preferences.edit()
-            .putBoolean(KEY_TRACKING, false)
-            .apply()
-
-        updateTrackingStatus()
-    }
-
-    private fun updateTrackingStatus() {
-
-        val tracking =
-            preferences.getBoolean(KEY_TRACKING, false)
-
-        locationText.text =
-            if (tracking) {
-                "Location tracking is active"
-            } else {
-                "Location tracking is stopped"
-            }
-    }
-
+    updateTrackingStatus()
+}
     companion object {
 
         private const val PREFS_NAME =
