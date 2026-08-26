@@ -14,6 +14,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var locationText: TextView
 
+    private val preferences by lazy {
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+    }
+
     private val locationPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions()
@@ -42,6 +46,8 @@ class MainActivity : AppCompatActivity() {
 
         val stopButton =
             findViewById<Button>(R.id.stopLocationButton)
+
+        updateTrackingStatus()
 
         startButton.setOnClickListener {
             requestLocationPermission()
@@ -85,8 +91,11 @@ class MainActivity : AppCompatActivity() {
             serviceIntent
         )
 
-        locationText.text =
-            "Location tracking started"
+        preferences.edit()
+            .putBoolean(KEY_TRACKING, true)
+            .apply()
+
+        updateTrackingStatus()
     }
 
     private fun stopLocationService() {
@@ -99,7 +108,32 @@ class MainActivity : AppCompatActivity() {
 
         stopService(serviceIntent)
 
+        preferences.edit()
+            .putBoolean(KEY_TRACKING, false)
+            .apply()
+
+        updateTrackingStatus()
+    }
+
+    private fun updateTrackingStatus() {
+
+        val tracking =
+            preferences.getBoolean(KEY_TRACKING, false)
+
         locationText.text =
-            "Location tracking stopped"
+            if (tracking) {
+                "Location tracking is active"
+            } else {
+                "Location tracking is stopped"
+            }
+    }
+
+    companion object {
+
+        private const val PREFS_NAME =
+            "commutify_preferences"
+
+        private const val KEY_TRACKING =
+            "tracking_enabled"
     }
 }
