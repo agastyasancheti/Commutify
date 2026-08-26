@@ -37,11 +37,18 @@ class MainActivity : AppCompatActivity() {
 
         locationText = findViewById(R.id.locationText)
 
-        val locationButton =
+        val startButton =
             findViewById<Button>(R.id.locationButton)
 
-        locationButton.setOnClickListener {
+        val stopButton =
+            findViewById<Button>(R.id.stopLocationButton)
+
+        startButton.setOnClickListener {
             requestLocationPermission()
+        }
+
+        stopButton.setOnClickListener {
+            stopLocationService()
         }
     }
 
@@ -80,5 +87,19 @@ class MainActivity : AppCompatActivity() {
 
         locationText.text =
             "Location tracking started"
+    }
+
+    private fun stopLocationService() {
+
+        val serviceIntent =
+            Intent(
+                this,
+                LocationForegroundService::class.java
+            )
+
+        stopService(serviceIntent)
+
+        locationText.text =
+            "Location tracking stopped"
     }
 }

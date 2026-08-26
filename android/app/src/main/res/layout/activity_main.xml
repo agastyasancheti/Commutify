@@ -12,7 +12,7 @@
         android:id="@+id/locationText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Location not loaded"
+        android:text="Location tracking is stopped"
         android:textSize="18sp"
         android:gravity="center"
         android:layout_marginBottom="24dp" />
@@ -21,6 +21,13 @@
         android:id="@+id/locationButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Get Location" />
+        android:text="Start Tracking" />
+
+    <Button
+        android:id="@+id/stopLocationButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Stop Tracking"
+        android:layout_marginTop="12dp" />
 
 </LinearLayout>
