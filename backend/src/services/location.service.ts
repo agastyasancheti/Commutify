@@ -46,3 +46,26 @@ const trip = await getOrCreateTrip(userId, locationTime);
     location,
   };
 }
+
+export async function getLatestLocation(userId: number) {
+  const location = await prisma.locationHistory.findFirst({
+    where: {
+      userId,
+    },
+    orderBy: {
+      timestamp: "desc",
+    },
+    select: {
+      latitude: true,
+      longitude: true,
+      speed: true,
+      timestamp: true,
+    },
+  });
+
+  if (!location) {
+    throw new AppError("No location history found", 404);
+  }
+
+  return location;
+}

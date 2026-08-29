@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-
+import { getLatestLocation } from "../services/location.service";
 import {
   createFamilyRequest,
   acceptFamilyRequest,
@@ -185,8 +185,11 @@ export async function getFamilyLocation(
       });
     }
 
+    const location = await getLatestLocation(targetId);
+
     return res.status(200).json({
-      message: "Location access granted",
+      message: "Location retrieved successfully",
+      location,
     });
   } catch (error) {
     next(error);
