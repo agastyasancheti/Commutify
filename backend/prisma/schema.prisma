@@ -15,11 +15,14 @@ model User {
   email     String   @unique
   createdAt DateTime @default(now())
 
-  home            Home?
-  learnedRoutes   LearnedRoute[]
-  locationHistory LocationHistory[]
-  trips           Trip[]
+  home                     Home?
+  learnedRoutes            LearnedRoute[]
+  locationHistory          LocationHistory[]
+  trips                    Trip[]
   arrivalNotificationState ArrivalNotificationState?
+
+  familyAccessRequests FamilyAccess[] @relation("FamilyAccessRequester")
+  familyAccessReceived FamilyAccess[] @relation("FamilyAccessTarget")
 }
 
 model Home {
@@ -88,4 +91,32 @@ model ArrivalNotificationState {
   updatedAt        DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum FamilyAccessStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model FamilyAccess {
+  id Int @id @default(autoincrement())
+
+  requesterId Int
+  targetId    Int
+
+  status FamilyAccessStatus @default(PENDING)
+
+  remoteAccessEnabled Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  requester User @relation("FamilyAccessRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  target User @relation("FamilyAccessTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, targetId])
+  @@index([targetId, status])
+  @@index([requesterId, status])
 }

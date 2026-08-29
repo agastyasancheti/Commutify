@@ -9,7 +9,8 @@ import { createRoutePoint } from "../controllers/route-point.controller";
 import { compareTripRoutes } from "../controllers/route-comparison.controller";
 import { findBestMatchingRoute,learnRoute } from "../controllers/route-learning.controller";
 import { findBestLearnedRoute } from "../controllers/route-learning.controller";
-import { getDistanceToHome,checkArrival } from "../controllers/arrival.controller";
+import { getDistanceToHome, checkArrival } from "../controllers/arrival.controller";
+import { requestFamilyAccess, acceptFamilyAccess, rejectFamilyAccess, toggleRemoteAccess, getFamilyLocation } from "../controllers/family.controller";
 
 export const apiRouter = Router();
 
@@ -25,3 +26,9 @@ apiRouter.post("/route/learn", learnRoute);
 apiRouter.post("/route/best-learned", findBestLearnedRoute);
 apiRouter.post("/arrival/distance", getDistanceToHome);
 apiRouter.post("/arrival/check", checkArrival);
+apiRouter.post("/family/request", requestFamilyAccess);
+apiRouter.post("/family/request", requestFamilyAccess);
+apiRouter.post("/family/request/:id/accept", acceptFamilyAccess);
+apiRouter.post("/family/request/:id/reject", rejectFamilyAccess);
+apiRouter.post("/family/request/:id/remote-access", toggleRemoteAccess);
+apiRouter.post("/family/location/:targetId", getFamilyLocation);
