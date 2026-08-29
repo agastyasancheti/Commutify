@@ -20,9 +20,42 @@ class CommutifyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
 
+        val command = message.data["command"]
+
         Log.d(
             "COMMUTIFY_FCM",
-            "MESSAGE RECEIVED: ${message.data}"
+            "COMMAND RECEIVED: $command"
         )
+
+        when (command) {
+
+            "START_TRACKING" -> {
+
+                TrackingController.start(this)
+
+                Log.d(
+                    "COMMUTIFY_FCM",
+                    "Remote tracking START executed"
+                )
+            }
+
+            "STOP_TRACKING" -> {
+
+                TrackingController.stop(this)
+
+                Log.d(
+                    "COMMUTIFY_FCM",
+                    "Remote tracking STOP executed"
+                )
+            }
+
+            else -> {
+
+                Log.w(
+                    "COMMUTIFY_FCM",
+                    "Unknown command: $command"
+                )
+            }
+        }
     }
 }
