@@ -9,6 +9,8 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.firebase.messaging.FirebaseMessaging
+import android.util.Log
 
 class MainActivity : AppCompatActivity() {
 
@@ -56,6 +58,17 @@ class MainActivity : AppCompatActivity() {
         stopButton.setOnClickListener {
             stopLocationService()
         }
+
+        FirebaseMessaging.getInstance().token
+    .addOnCompleteListener { task ->
+        if (!task.isSuccessful) {
+            Log.e("COMMUTIFY_FCM", "Failed to get FCM token", task.exception)
+            return@addOnCompleteListener
+        }
+
+        val token = task.result
+        Log.d("COMMUTIFY_FCM", "CURRENT FCM TOKEN: $token")
+    }
     }
 
     private fun requestLocationPermission() {
