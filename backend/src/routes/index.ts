@@ -11,6 +11,7 @@ import { findBestMatchingRoute,learnRoute } from "../controllers/route-learning.
 import { findBestLearnedRoute } from "../controllers/route-learning.controller";
 import { getDistanceToHome, checkArrival } from "../controllers/arrival.controller";
 import { requestFamilyAccess, acceptFamilyAccess, rejectFamilyAccess, toggleRemoteAccess, getFamilyLocation } from "../controllers/family.controller";
+import { sendTestTrackingCommand } from "../controllers/fcm.controller";
 
 export const apiRouter = Router();
 
@@ -32,3 +33,4 @@ apiRouter.post("/family/request/:id/accept", acceptFamilyAccess);
 apiRouter.post("/family/request/:id/reject", rejectFamilyAccess);
 apiRouter.post("/family/request/:id/remote-access", toggleRemoteAccess);
 apiRouter.post("/family/location/:targetId", getFamilyLocation);
+apiRouter.post("/fcm/test", sendTestTrackingCommand);
